@@ -1,0 +1,35 @@
+{
+  "name": "Multi-Tenant Asset Service (Local)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default"
+    },
+    {
+      "key": "token",
+      "value": "bdd640fb-0667-4ad1-9c80-317fa3b1799d:11111111-1111-4111-8111-111111111111",
+      "type": "default"
+    },
+    {
+      "key": "assetId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "platformKey",
+      "value": "platkey-secret",
+      "type": "default"
+    },
+    {
+      "key": "tenantId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}
