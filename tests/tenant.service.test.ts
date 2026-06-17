@@ -7,14 +7,13 @@ jest.mock('../src/db/mongo', () => require('./mocks/mongo'));
 jest.mock('../src/services/cache', () => require('./mocks/cache'));
 
 import { pool } from '../src/db/postgres';
-import { getDb } from '../src/db/mongo';
+import { getDb, seedMongo } from '../src/db/mongo';
 import * as tenantService from '../src/services/tenant.service';
 
 const T1 = '11111111-1111-4111-8111-111111111111';
 const T2 = '22222222-2222-4222-8222-222222222222';
 
 beforeAll(async () => {
-  const { seedMongo } = await import('./mocks/mongo');
   await seedMongo();
 });
 

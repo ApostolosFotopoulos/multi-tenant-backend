@@ -21,7 +21,7 @@ Every query in both stores is scoped by `tenant_id`. Cross-tenant reads return 4
 
 ### Caching
 
-Redis-backed cache with per-tenant key namespacing. Asset list and report endpoints are cached (default 60s TTL, configurable via `CACHE_TTL_MS`). Cache is invalidated on asset writes.
+Redis-backed cache for report aggregations with per-tenant key invalidation (configurable TTL via `CACHE_TTL_MS`). Cache is invalidated on asset writes via a generation counter.
 
 ## Quick start
 
@@ -38,25 +38,33 @@ Seed data is loaded automatically on first run:
 
 ## API
 
-All endpoints except `/health` require `Authorization: Bearer <userId>:<tenantId>`.
+Most endpoints require `Authorization: Bearer <userId>:<tenantId>`. Tenant management uses `X-Platform-Key` header instead.
 
-| Method | Path | Role | Description |
-|--------|------|------|-------------|
-| GET | `/health` | — | Health check |
-| GET | `/tenants` | admin | List tenants |
-| POST | `/tenants` | admin | Onboard a new tenant |
-| GET | `/users` | any | List users (tenant-scoped) |
-| POST | `/users` | admin | Create user |
-| GET | `/assets` | any | List assets (filterable by `type`, `status`) |
-| GET | `/assets/:id` | any | Get asset |
-| POST | `/assets` | admin/editor | Create asset |
-| PUT | `/assets/:id` | admin/editor | Update asset |
-| DELETE | `/assets/:id` | admin | Delete asset |
-| GET | `/reports/status-summary` | any | Cross-store: tenant metadata + asset counts by status |
+| Method | Path | Auth | Role | Description |
+|--------|------|------|------|-------------|
+| GET | `/health` | — | — | Health check |
+| GET | `/tenants` | `X-Platform-Key` | — | List all tenants |
+| GET | `/tenants/:id` | `X-Platform-Key` | — | Get tenant by ID |
+| POST | `/tenants` | `X-Platform-Key` | — | Create new tenant |
+| PUT | `/tenants/:id` | `X-Platform-Key` | — | Update tenant |
+| DELETE | `/tenants/:id` | `X-Platform-Key` | — | Delete tenant (cascades users + assets) |
+| GET | `/users` | Bearer / `X-Platform-Key` | any | List users (tenant-scoped) |
+| GET | `/users/:id` | Bearer / `X-Platform-Key` | any | Get user |
+| POST | `/users` | Bearer / `X-Platform-Key` | admin | Create user |
+| PUT | `/users/:id` | Bearer / `X-Platform-Key` | admin | Update user |
+| DELETE | `/users/:id` | Bearer / `X-Platform-Key` | admin | Delete user |
+| GET | `/assets` | Bearer | any | List assets (filterable by `type`, `status`) |
+| GET | `/assets/:id` | Bearer | any | Get asset |
+| POST | `/assets` | Bearer | admin/editor | Create asset |
+| PUT | `/assets/:id` | Bearer | admin/editor | Update asset |
+| DELETE | `/assets/:id` | Bearer | admin | Delete asset |
+| GET | `/reports/status-summary` | Bearer | any | Asset count grouped by status |
+| GET | `/reports/type-summary` | Bearer | any | Asset count grouped by type |
+| GET | `/reports/installation-timeline` | Bearer | any | Installation timeline by `bucket` (month/quarter/year) |
 
 ### Pagination
 
-List endpoints accept `offset` (default 0) and `limit` (default 20, max 100).
+List endpoints accept `page` (default 1) and `limit` (default 20, max 100).
 
 ## Postman
 
@@ -98,4 +106,5 @@ curl -X POST "http://localhost:3000/assets" \
 | `PGDATABASE` | `multitenant` | PostgreSQL database |
 | `MONGO_URI` | `mongodb://localhost:27017/multitenant` | MongoDB connection string |
 | `REDIS_URI` | `redis://localhost:6379` | Redis connection string |
+| `PLATFORM_KEY` | `platkey-default` | Secret key for platform-level (cross-tenant) access |
 | `CACHE_TTL_MS` | `60000` | Cache TTL in milliseconds |
